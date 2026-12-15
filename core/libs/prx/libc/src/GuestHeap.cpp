@@ -409,6 +409,11 @@ std::size_t GuestHeapUsableSize_nid_postfix(const void* pointer) {
     return GuestAllocations::GuestAllocationsUsableSize_nid_no_patch(pointer);
 }
 
+bool GuestHeapOwns_nid_postfix(const void* pointer) {
+    GuestAllocations::Mutation mutation;
+    return blocks().contains(pointer);
+}
+
 void* GuestHeapAlign_nid_postfix(std::size_t alignment, std::size_t bytes) {
     GuestAllocations::Mutation mutation;
     return allocate(mutation, alignment, bytes, false);

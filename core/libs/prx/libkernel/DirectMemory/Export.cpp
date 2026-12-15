@@ -10,6 +10,7 @@
 #include "prx/libc/include/General.hpp"
 #include "prx/libc/include/GuestAllocations.hpp"
 #include "prx/libc/include/GuestArena.hpp"
+#include "prx/libc/include/GuestHeap.hpp"
 #include "prx/libc/include/GuestWriteWatch.hpp"
 #include "prx/libkernel/Apr/include/AprCommandBuffer.hpp"
 #include "prx/libkernel/DirectMemory/DirectMemory.hpp"
@@ -929,7 +930,7 @@ extern "C" int GuestMappingPageSize_nid_no_patch(const void* address, std::uint6
         std::uint64_t physicalOffset = 0;
         int memoryType = 0;
         if (QueryDirectMapping(location, &directStart, &directEnd, &physicalOffset, &memoryType)) size = DirectMappingPageSize(location);
-        else if (range->releasable) {
+        else if (range->releasable && !GuestHeap::GuestHeapOwns_nid_postfix(reinterpret_cast<const void*>(range->address))) {
             std::uintptr_t stackStart = 0;
             std::uintptr_t stackEnd = 0;
             if (!GuestThreadStack(location, &stackStart, &stackEnd)) return GuestEinval;

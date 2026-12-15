@@ -2,6 +2,7 @@
 #include "prx/libkernel/DirectMemory/DirectMemory.hpp"
 #include "prx/libkernel/KernelErrors.hpp"
 #include "prx/libkernel_sys/include/Api.hpp"
+#include "prx/libc/include/GuestHeap.hpp"
 #include <atomic>
 #include <cerrno>
 #include <cstdint>
@@ -118,6 +119,12 @@ void CheckGuestStack() {
 void CheckOtherMemory() {
     int local = 0;
     Require(PageSizeAt(&local) == Small);
+
+    for (const std::size_t bytes : {std::size_t{16}, std::size_t{Page}, std::size_t{3 * Granule}}) {
+        auto* block = static_cast<unsigned char*>(GuestHeap::GuestHeapAllocate_nid_postfix(bytes));
+        Require(PageSizeAt(block) == Small && PageSizeAt(block + bytes - 1) == Small);
+        GuestHeap::GuestHeapFree_nid_postfix(block);
+    }
 
     void* flexible = nullptr;
     Require(sceKernelMapNamedFlexibleMemory(&flexible, Page, ReadWrite, 0, "page-size") == 0);
